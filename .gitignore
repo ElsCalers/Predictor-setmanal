@@ -1,0 +1,20 @@
+# Datos
+data/*.csv
+
+# Modelos
+models/*.pkl
+
+# Mantener carpetas
+!data/.gitkeep
+!models/.gitkeep
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Entornos virtuales
+venv/
+.venv/

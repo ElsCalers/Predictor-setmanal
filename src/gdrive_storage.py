@@ -17,7 +17,7 @@ from google.oauth2.service_account import Credentials
 # =====================================================
 
 DATA_FOLDER = "data"
-MODELS_FOLDER = "models"
+MODELS_FOLDER = "modelsRFweekly"
 
 
 # =====================================================

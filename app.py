@@ -16,11 +16,11 @@ from src.predict import predict
 # ===================================================
 
 st.set_page_config(
-    page_title="Predictor semanal",
+    page_title="Predictor Els Calers",
     layout="wide"
 )
 
-st.title("📈 Predictor semanal")
+st.title("📈 Predictor setmanal basat en RF")
 
 menu = st.sidebar.radio(
     "Menú",
@@ -237,13 +237,13 @@ elif menu == "Predicció":
             if int(latest["signal"]) == 1:
 
                 st.success(
-                    "📈 SENYAL COMPRA"
+                    "📈 COMPRAR"
                 )
 
             else:
 
                 st.error(
-                    "📉 SENYAL VENTA"
+                    "📉 VENDRE"
                 )
 
         except Exception as e:

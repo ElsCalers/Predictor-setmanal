@@ -12,15 +12,15 @@ from src.predict import predict
 
 
 # ===================================================
-# CONFIGURACIÓN
+# CONFIGURACIÓ
 # ===================================================
 
 st.set_page_config(
-    page_title="Predictor Els Calers",
+    page_title="Els Calers",
     layout="wide"
 )
 
-st.title("📈 Predictor setmanal basat en RF")
+st.title("Predictor setmanal basat en RF")
 
 menu = st.sidebar.radio(
     "Menú",
@@ -69,7 +69,7 @@ if menu == "Adquisició":
                 )
 
             st.success(
-                f"{len(df)} registres descarregats i arxivats a GitHub"
+                f"{len(df)} registres descarregats i arxivats a Google Cloud"
             )
 
             st.dataframe(
@@ -121,7 +121,7 @@ elif menu == "Entrenament":
                 )
     
                 st.success(
-                    f"Model {ticker.upper()} entrenat i arxivat a GitHub"
+                    f"Model {ticker.upper()} entrenat i arxivat a Google Cloud"
                 )
     
                 col1, col2, col3, col4 = st.columns(4)
@@ -151,7 +151,7 @@ elif menu == "Entrenament":
                     )
     
                 st.subheader(
-                    "Importancia de variables"
+                    "Rellevància de les variables"
                 )
     
                 importance_df = pd.DataFrame(

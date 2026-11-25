@@ -3,7 +3,7 @@ from src.feature_engineering import (
     FEATURES
 )
 
-from src.gdrive_storage import (
+from src.gcs_storage import (
     load_model
 )
 

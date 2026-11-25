@@ -59,7 +59,7 @@ def download_data(
     if df.empty:
 
         raise ValueError(
-            f"No se encontraron datos para {ticker}"
+            f"No s'han trobat dades per a {ticker}"
         )
 
     df = normalize_market_data(df)

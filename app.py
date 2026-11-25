@@ -54,12 +54,12 @@ if menu == "Adquisició":
         value=pd.Timestamp.today()
     )
 
-    if st.button("Descargar"):
+    if st.button("Descarregar"):
 
         try:
 
             with st.spinner(
-                "Descargando datos..."
+                "Descarregant dades..."
             ):
 
                 df = download_data(

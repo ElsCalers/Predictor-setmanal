@@ -1,20 +1,38 @@
-# Datos
-data/*.csv
+# ==========================
+# Streamlit Secrets
+# ==========================
 
-# Modelos
-models/*.pkl
-
-# Mantener carpetas
-!data/.gitkeep
-!models/.gitkeep
-
-# Python
-__pycache__/
-*.py[cod]
-
-# Streamlit
 .streamlit/secrets.toml
 
+# ==========================
+# Python
+# ==========================
+
+__pycache__/
+*.py[cod]
+*$py.class
+
+# ==========================
 # Entornos virtuales
+# ==========================
+
 venv/
 .venv/
+
+# ==========================
+# VS Code
+# ==========================
+
+.vscode/
+
+# ==========================
+# Logs
+# ==========================
+
+*.log
+
+# ==========================
+# Jupyter
+# ==========================
+
+.ipynb_checkpoints/

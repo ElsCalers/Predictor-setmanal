@@ -26,7 +26,7 @@ MODELS_FOLDER = "modelsRFweekly"
 
 def get_drive():
 
-    service_account_info = json.loads(
+    service_account_info = dict(
         st.secrets["GOOGLE_SERVICE_ACCOUNT"]
     )
 

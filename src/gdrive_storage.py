@@ -1,114 +1,38 @@
-import json
+import io
 import pickle
-import tempfile
-
-from io import StringIO, BytesIO
 
 import pandas as pd
 import streamlit as st
 
-from pydrive2.auth import GoogleAuth
-from pydrive2.drive import GoogleDrive
 from google.oauth2.service_account import Credentials
-
-
-# =====================================================
-# CONFIGURACIÓN
-# =====================================================
-
-DATA_FOLDER = "data"
-MODELS_FOLDER = "modelsRFweekly"
-
+from googleapiclient.discovery import build
+from googleapiclient.http import (
+    MediaIoBaseUpload,
+    MediaIoBaseDownload
+)
 
 # =====================================================
 # DRIVE
 # =====================================================
 
+SCOPES = [
+    "https://www.googleapis.com/auth/drive"
+]
+
+
 def get_drive():
 
-    service_account_info = dict(
-        st.secrets["GOOGLE_SERVICE_ACCOUNT"]
-    )
-
-    scopes = [
-        "https://www.googleapis.com/auth/drive"
-    ]
-
     credentials = Credentials.from_service_account_info(
-        service_account_info,
-        scopes=scopes
+        dict(
+            st.secrets["GOOGLE_SERVICE_ACCOUNT"]
+        ),
+        scopes=SCOPES
     )
 
-    gauth = GoogleAuth()
-
-    gauth.credentials = credentials
-
-    return GoogleDrive(gauth)
-
-
-# =====================================================
-# CARPETAS
-# =====================================================
-
-def get_or_create_folder(
-    drive,
-    folder_name,
-    parent_id
-):
-
-    query = (
-        f"'{parent_id}' in parents "
-        f"and title='{folder_name}' "
-        f"and mimeType='application/vnd.google-apps.folder' "
-        f"and trashed=false"
-    )
-
-    folders = drive.ListFile(
-        {"q": query}
-    ).GetList()
-
-    if folders:
-
-        return folders[0]["id"]
-
-    folder = drive.CreateFile({
-        "title": folder_name,
-        "mimeType":
-        "application/vnd.google-apps.folder",
-        "parents": [
-            {"id": parent_id}
-        ]
-    })
-
-    folder.Upload()
-
-    return folder["id"]
-
-
-def get_storage_folders():
-
-    drive = get_drive()
-
-    root_folder_id = st.secrets[
-        "GOOGLE_DRIVE_FOLDER_ID"
-    ]
-
-    data_folder_id = get_or_create_folder(
-        drive,
-        DATA_FOLDER,
-        root_folder_id
-    )
-
-    models_folder_id = get_or_create_folder(
-        drive,
-        MODELS_FOLDER,
-        root_folder_id
-    )
-
-    return (
-        drive,
-        data_folder_id,
-        models_folder_id
+    return build(
+        "drive",
+        "v3",
+        credentials=credentials
     )
 
 
@@ -116,98 +40,116 @@ def get_storage_folders():
 # UTILIDADES
 # =====================================================
 
-def find_file(
-    drive,
-    folder_id,
-    filename
-):
+def find_file(filename):
+
+    service = get_drive()
+
+    folder_id = st.secrets[
+        "GOOGLE_DRIVE_FOLDER_ID"
+    ]
 
     query = (
-        f"'{folder_id}' in parents "
-        f"and title='{filename}' "
+        f"name='{filename}' "
+        f"and '{folder_id}' in parents "
         f"and trashed=false"
     )
 
-    files = drive.ListFile(
-        {"q": query}
-    ).GetList()
+    result = service.files().list(
+        q=query,
+        fields="files(id,name)"
+    ).execute()
+
+    files = result.get(
+        "files",
+        []
+    )
 
     if files:
-
-        return files[0]
+        return files[0]["id"]
 
     return None
 
 
 # =====================================================
-# DATAFRAMES
+# DATAFRAME
 # =====================================================
 
-def save_dataframe(
-    df,
-    filename
-):
+def save_dataframe(df, filename):
 
-    drive, data_folder_id, _ = (
-        get_storage_folders()
-    )
+    service = get_drive()
+
+    folder_id = st.secrets[
+        "GOOGLE_DRIVE_FOLDER_ID"
+    ]
 
     csv_content = df.to_csv()
 
-    existing = find_file(
-        drive,
-        data_folder_id,
+    file_id = find_file(
         filename
     )
 
-    if existing:
+    media = MediaIoBaseUpload(
+        io.BytesIO(
+            csv_content.encode()
+        ),
+        mimetype="text/csv"
+    )
 
-        existing.SetContentString(
-            csv_content
-        )
+    if file_id:
 
-        existing.Upload()
+        service.files().update(
+            fileId=file_id,
+            media_body=media
+        ).execute()
 
     else:
 
-        file = drive.CreateFile({
-            "title": filename,
-            "parents": [
-                {"id": data_folder_id}
-            ]
-        })
+        metadata = {
+            "name": filename,
+            "parents": [folder_id]
+        }
 
-        file.SetContentString(
-            csv_content
-        )
-
-        file.Upload()
+        service.files().create(
+            body=metadata,
+            media_body=media
+        ).execute()
 
 
-def load_dataframe(
-    filename
-):
+def load_dataframe(filename):
 
-    drive, data_folder_id, _ = (
-        get_storage_folders()
-    )
+    service = get_drive()
 
-    file = find_file(
-        drive,
-        data_folder_id,
+    file_id = find_file(
         filename
     )
 
-    if file is None:
+    if file_id is None:
 
         raise FileNotFoundError(
             filename
         )
 
-    content = file.GetContentString()
+    request = service.files().get_media(
+        fileId=file_id
+    )
+
+    file_buffer = io.BytesIO()
+
+    downloader = MediaIoBaseDownload(
+        file_buffer,
+        request
+    )
+
+    done = False
+
+    while not done:
+
+        _, done = downloader.next_chunk()
+
+    file_buffer.seek(0)
 
     return pd.read_csv(
-        StringIO(content),
+        file_buffer,
         index_col=0,
         parse_dates=True
     )
@@ -217,95 +159,80 @@ def load_dataframe(
 # MODELOS
 # =====================================================
 
-def save_model(
-    model,
-    filename
-):
+def save_model(model, filename):
 
-    drive, _, models_folder_id = (
-        get_storage_folders()
-    )
+    service = get_drive()
+
+    folder_id = st.secrets[
+        "GOOGLE_DRIVE_FOLDER_ID"
+    ]
 
     model_bytes = pickle.dumps(
         model
     )
 
-    existing = find_file(
-        drive,
-        models_folder_id,
+    file_id = find_file(
         filename
     )
 
-    with tempfile.NamedTemporaryFile(
-        delete=False
-    ) as tmp:
-
-        tmp.write(
-            model_bytes
-        )
-
-        tmp.flush()
-
-        if existing:
-
-            existing.SetContentFile(
-                tmp.name
-            )
-
-            existing.Upload()
-
-        else:
-
-            file = drive.CreateFile({
-                "title": filename,
-                "parents": [
-                    {
-                        "id":
-                        models_folder_id
-                    }
-                ]
-            })
-
-            file.SetContentFile(
-                tmp.name
-            )
-
-            file.Upload()
-
-
-def load_model(
-    filename
-):
-
-    drive, _, models_folder_id = (
-        get_storage_folders()
+    media = MediaIoBaseUpload(
+        io.BytesIO(model_bytes),
+        mimetype="application/octet-stream"
     )
 
-    file = find_file(
-        drive,
-        models_folder_id,
+    if file_id:
+
+        service.files().update(
+            fileId=file_id,
+            media_body=media
+        ).execute()
+
+    else:
+
+        metadata = {
+            "name": filename,
+            "parents": [folder_id]
+        }
+
+        service.files().create(
+            body=metadata,
+            media_body=media
+        ).execute()
+
+
+def load_model(filename):
+
+    service = get_drive()
+
+    file_id = find_file(
         filename
     )
 
-    if file is None:
+    if file_id is None:
 
         raise FileNotFoundError(
             filename
         )
 
-    with tempfile.NamedTemporaryFile(
-        delete=False
-    ) as tmp:
+    request = service.files().get_media(
+        fileId=file_id
+    )
 
-        file.GetContentFile(
-            tmp.name
-        )
+    file_buffer = io.BytesIO()
 
-        tmp.flush()
+    downloader = MediaIoBaseDownload(
+        file_buffer,
+        request
+    )
 
-        with open(
-            tmp.name,
-            "rb"
-        ) as f:
+    done = False
 
-            return pickle.load(f)
+    while not done:
+
+        _, done = downloader.next_chunk()
+
+    file_buffer.seek(0)
+
+    return pickle.load(
+        file_buffer
+    )

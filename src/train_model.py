@@ -11,7 +11,7 @@ from src.feature_engineering import (
     FEATURES
 )
 
-from src.gdrive_storage import (
+from src.gcs_storage import (
     save_model
 )
 

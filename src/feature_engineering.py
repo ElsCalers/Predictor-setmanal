@@ -6,7 +6,7 @@ def add_features(df):
     df = df.copy()
 
     # =====================================================
-    # RETORNOS
+    # RETORNS
     # =====================================================
 
     df["ret_1d"] = df["Close"].pct_change(1)
@@ -17,7 +17,7 @@ def add_features(df):
     df["ret_120d"] = df["Close"].pct_change(120)
 
     # =====================================================
-    # MEDIAS MÓVILES
+    # MITJANES MÒBILS
     # =====================================================
 
     df["sma_10"] = df["Close"].rolling(10).mean()
@@ -41,7 +41,7 @@ def add_features(df):
     )
 
     # =====================================================
-    # VOLATILIDAD
+    # VOLATILITAT
     # =====================================================
 
     df["volatility_5"] = (
@@ -63,7 +63,7 @@ def add_features(df):
     )
 
     # =====================================================
-    # RANGO DIARIO
+    # RANG DIARI
     # =====================================================
 
     df["range_pct"] = (
@@ -78,7 +78,7 @@ def add_features(df):
     )
 
     # =====================================================
-    # VOLUMEN
+    # VOLUM
     # =====================================================
 
     df["volume_sma20"] = (
@@ -110,7 +110,7 @@ def add_features(df):
     ) / volume_std
 
     # =====================================================
-    # MÁXIMOS Y MÍNIMOS
+    # MÀXIMS Y MÍNIMS
     # =====================================================
 
     rolling_max_60 = (
@@ -211,23 +211,23 @@ FEATURES = [
     "ret_60d",
     "ret_120d",
 
-    # Tendencia
+    # Tendència
     "dist_sma10",
     "dist_sma20",
     "trend_10_50",
     "sma50_slope",
 
-    # Volatilidad
+    # Volatilitat
     "volatility_5",
     "volatility_20",
     "volatility_60",
     "atr20",
 
-    # Volumen
+    # Volum
     "relative_volume",
     "volume_zscore",
 
-    # Posición en rango
+    # Posició en el rang
     "dist_max_60",
     "dist_min_60",
     "dist_max_252",

@@ -1,13 +1,13 @@
-streamlit>=1.35
+streamlit
 
-pandas>=2.2
-numpy>=1.26
+pandas
+numpy
 
-yfinance>=0.2.50
+yfinance
 
-scikit-learn>=1.5
+scikit-learn
 
-requests>=2.32
+requests
 
-google-auth>=2.35
-google-api-python-client>=2.149
+google-auth
+google-cloud-storage

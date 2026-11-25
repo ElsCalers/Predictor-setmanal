@@ -1,7 +1,7 @@
 import pandas as pd
 import yfinance as yf
 
-from src.github_storage import (
+from src.gdrive_storage import (
     save_dataframe,
     load_dataframe
 )

@@ -3,7 +3,10 @@ from sklearn.metrics import (
     accuracy_score,
     precision_score,
     recall_score,
-    f1_score
+    f1_score,
+    balanced_accuracy_score,
+    confusion_matrix,
+    classification_report
 )
 
 from src.feature_engineering import (
@@ -49,28 +52,66 @@ def train(df, ticker):
         X_test
     )
 
+    accuracy = accuracy_score(
+        y_test,
+        pred
+    )
+    
+    balanced_accuracy = balanced_accuracy_score(
+        y_test,
+        pred
+    )
+    
+    precision_macro = precision_score(
+        y_test,
+        pred,
+        average="macro",
+        zero_division=0
+    )
+    
+    recall_macro = recall_score(
+        y_test,
+        pred,
+        average="macro",
+        zero_division=0
+    )
+    
+    f1_macro = f1_score(
+        y_test,
+        pred,
+        average="macro",
+        zero_division=0
+    )
+    
+    conf_matrix = confusion_matrix(
+        y_test,
+        pred
+    )
+    
+    class_report = classification_report(
+        y_test,
+        pred,
+        target_names=[
+            "BAJA",
+            "NEUTRAL",
+            "SUBE"
+        ],
+        output_dict=True
+    )
+
     save_model(
         model,
         f"{ticker}.pkl"
     )
 
     return {
-        "accuracy": accuracy_score(
-            y_test,
-            pred
-        ),
-        "precision": precision_score(
-            y_test,
-            pred
-        ),
-        "recall": recall_score(
-            y_test,
-            pred
-        ),
-        "f1": f1_score(
-            y_test,
-            pred
-        ),
+        "accuracy": accuracy,
+        "balanced_accuracy": balanced_accuracy,
+        "precision": precision_macro,
+        "recall": recall_macro,
+        "f1": f1_macro,
+        "confusion_matrix": conf_matrix.tolist(),
+        "classification_report": class_report,
         "feature_importance": {
             feature: importance
             for feature, importance
@@ -80,3 +121,4 @@ def train(df, ticker):
             )
         }
     }
+

@@ -185,13 +185,13 @@ def add_features(df):
 
     future_return = (
         df["Close"]
-        .shift(-5)
+        .shift(-20)
         / df["Close"]
         - 1
     )
 
     df["target"] = (
-        future_return > 0
+        future_return > 0.05
     ).astype(int)
 
     return df.dropna()

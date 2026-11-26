@@ -28,6 +28,12 @@ def train(df, ticker):
     X = df[FEATURES]
     y = df["target"]
 
+    target_distribution = (
+        y.value_counts(normalize=True)
+        .sort_index()
+        .to_dict()
+    )
+
     split = int(len(df) * 0.8)
 
     X_train = X.iloc[:split]
@@ -40,7 +46,9 @@ def train(df, ticker):
         n_estimators=1000,
         max_depth=12,
         min_samples_leaf=5,
-        random_state=42
+        class_weight="balanced",
+        random_state=42,
+        n_jobs=-1
     )
 
     model.fit(
@@ -99,6 +107,18 @@ def train(df, ticker):
         output_dict=True
     )
 
+    feature_importance = dict(
+        sorted(
+            zip(
+                FEATURES,
+                model.feature_importances_
+            ),
+            key=lambda x: x[1],
+            reverse=True
+        )
+    )
+
+
     save_model(
         model,
         f"{ticker}.pkl"
@@ -112,13 +132,8 @@ def train(df, ticker):
         "f1": f1_macro,
         "confusion_matrix": conf_matrix.tolist(),
         "classification_report": class_report,
-        "feature_importance": {
-            feature: importance
-            for feature, importance
-            in zip(
-                FEATURES,
-                model.feature_importances_
-            )
+        "target_distribution": target_distribution,
+        "feature_importance": feature: importance
         }
     }
 

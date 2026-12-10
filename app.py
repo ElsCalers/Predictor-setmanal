@@ -20,7 +20,7 @@ st.set_page_config(
     layout="wide"
 )
 
-st.title("Predictor basat en RF")
+st.title("Predictor setmanal basat en RF")
 
 menu = st.sidebar.radio(
     "Menú",

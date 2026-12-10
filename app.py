@@ -46,7 +46,7 @@ if menu == "Adquisició":
 
     start = st.date_input(
         "Inici",
-        value=pd.to_datetime("2021-01-01")
+        value=pd.to_datetime("2018-01-01")
     )
 
     end = st.date_input(
